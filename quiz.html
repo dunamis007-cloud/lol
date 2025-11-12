@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App</title>  
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-8 px-4">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Quiz Challenge</h1>
+            <p class="text-gray-600">Test your knowledge with 15 random questions</p>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="bg-white rounded-lg shadow-xl p-6 md:p-8">
+            <!-- Question Counter -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-semibold text-gray-600">Question <span id="question-number">1</span> of 15</span>
+                    <span class="text-sm font-semibold text-gray-600">Score: <span id="score">0</span>/15</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div id="progress-bar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 6.67%"></div>
+                </div>
+            </div>
+
+            <!-- Question Display -->
+            <div id="question-container" class="mb-6">
+                <h2 id="question-text" class="text-xl font-semibold text-gray-800 mb-6"></h2>
+                
+                <!-- Options -->
+                <div id="options-container" class="space-y-3">
+                    <!-- Options will be dynamically generated -->
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between mt-8">
+                <button id="prev-btn" class="px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    Previous
+                </button>
+                <button id="next-btn" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                    Next
+                </button>
+                <button id="submit-btn" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors hidden">
+                    Submit Quiz
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Container -->
+        <div id="results-container" class="bg-white rounded-lg shadow-xl p-6 md:p-8 hidden">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Quiz Results</h2>
+                <div class="mb-6">
+                    <div class="inline-block p-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full mb-4">
+                        <span id="final-score" class="text-5xl font-bold text-white">0</span>
+                        <span class="text-2xl font-semibold text-white">/15</span>
+                    </div>
+                    <p id="percentage" class="text-2xl font-semibold text-gray-700 mb-2"></p>
+                    <p id="result-message" class="text-lg text-gray-600"></p>
+                </div>
+
+                <!-- Detailed Results -->
+                <div class="mt-8 text-left">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Question Review</h3>
+                    <div id="review-container" class="space-y-4">
+                        <!-- Review items will be dynamically generated -->
+                    </div>
+                </div>
+
+                <!-- Retake Button -->
+                <button id="retake-btn" class="mt-8 px-8 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-lg font-semibold">
+                    Retake Quiz
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz Data Structure - Array of question objects
+        const quizData = [
+            {
+                question: "What is the capital of France?",
+                options: ["London", "Berlin", "Paris", "Madrid"],
+                correct: 2
+            },
+            {
+                question: "Which planet is known as the Red Planet?",
+                options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                correct: 1
+            },
+            {
+                question: "What is the largest ocean on Earth?",
+                options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+                correct: 3
+            },
+            {
+                question: "Who painted the Mona Lisa?",
+                options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
+                correct: 2
+            },
+            {
+                question: "What is the chemical symbol for gold?",
+                options: ["Go", "Gd", "Au", "Ag"],
+                correct: 2
+            },
+            {
+                question: "Which programming language is known as the 'language of the web'?",
+                options: ["Python", "Java", "JavaScript", "C++"],
+                correct: 2
+            },
+            {
+                question: "What is the smallest prime number?",
+                options: ["0", "1", "2", "3"],
+                correct: 2
+            },
+            {
+                question: "Which animal is known as the 'King of the Jungle'?",
+                options: ["Tiger", "Lion", "Elephant", "Bear"],
+                correct: 1
+            },
+            {
+                question: "What is the speed of light in vacuum (approximately)?",
+                options: ["300,000 km/s", "150,000 km/s", "450,000 km/s", "600,000 km/s"],
+                correct: 0
+            },
+            {
+                question: "Which year did World War II end?",
+                options: ["1943", "1944", "1945", "1946"],
+                correct: 2
+            },
+            {
+                question: "What is the largest mammal in the world?",
+                options: ["African Elephant", "Blue Whale", "Giraffe", "Hippopotamus"],
+                correct: 1
+            },
+            {
+                question: "Which element has the atomic number 1?",
+                options: ["Helium", "Hydrogen", "Lithium", "Carbon"],
+                correct: 1
+            },
+            {
+                question: "What is the longest river in the world?",
+                options: ["Amazon River", "Nile River", "Mississippi River", "Yangtze River"],
+                correct: 1
+            },
+            {
+                question: "Who wrote 'Romeo and Juliet'?",
+                options: ["Charles Dickens", "William Shakespeare", "Jane Austen", "Mark Twain"],
+                correct: 1
+            },
+            {
+                question: "What is the square root of 64?",
+                options: ["6", "7", "8", "9"],
+                correct: 2
+            },
+            {
+                question: "Which country is home to the kangaroo?",
+                options: ["New Zealand", "Australia", "South Africa", "Brazil"],
+                correct: 1
+            },
+            {
+                question: "What is the main ingredient in guacamole?",
+                options: ["Tomato", "Avocado", "Cucumber", "Pepper"],
+                correct: 1
+            },
+            {
+                question: "Which gas do plants absorb from the atmosphere?",
+                options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
+                correct: 2
+            },
+            {
+                question: "What is the hardest natural substance on Earth?",
+                options: ["Gold", "Iron", "Diamond", "Platinum"],
+                correct: 2
+            },
+            {
+                question: "Which continent is the largest by land area?",
+                options: ["Africa", "North America", "Asia", "Europe"],
+                correct: 2
+            }
+        ];
+
+        // Quiz State
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let score = 0;
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionNumber = document.getElementById('question-number');
+        const scoreDisplay = document.getElementById('score');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const retakeBtn = document.getElementById('retake-btn');
+        const finalScore = document.getElementById('final-score');
+        const percentage = document.getElementById('percentage');
+        const resultMessage = document.getElementById('result-message');
+        const reviewContainer = document.getElementById('review-container');
+
+        // Initialize Quiz
+        function initQuiz() {
+            // Reset state
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            score = 0;
+ 
+            // Shuffle and select 15 random questions
+            const shuffled = [...quizData].sort(() => Math.random() - 0.5);
+            currentQuestions = shuffled.slice(0, 15);
+
+            // Initialize user answers array
+            userAnswers = new Array(15).fill(null);
+
+            // Show quiz, hide results
+            quizContainer.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+
+            // Display first question
+            displayQuestion();
+            updateNavigation();
+        }
+
+        // Display Current Question
+        function displayQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            questionText.textContent = question.question;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+
+            // Create option buttons
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = `p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    userAnswers[currentQuestionIndex] === index
+                        ? 'border-indigo-600 bg-indigo-50'
+                        : 'border-gray-300 hover:border-indigo-400 hover:bg-indigo-50'
+                }`;
+                optionDiv.textContent = option;
+                optionDiv.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // Update question number and progress
+            questionNumber.textContent = currentQuestionIndex + 1;
+            const progress = ((currentQuestionIndex + 1) / 15) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Update score display (showing current correct answers)
+            updateScore();
+        }
+
+        // Select Option
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestionIndex] = optionIndex;
+            displayQuestion(); // Refresh to show selected state
+            updateNavigation();
+        }
+
+        // Update Navigation Buttons
+        function updateNavigation() {
+            // Previous button
+            prevBtn.disabled = currentQuestionIndex === 0;
+
+            // Next/Submit button
+            if (currentQuestionIndex === 14) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                submitBtn.disabled = userAnswers.some(answer => answer === null);
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        // Calculate and Update Score
+        function updateScore() {
+            score = 0;
+            for (let i = 0; i <= currentQuestionIndex; i++) {
+                if (userAnswers[i] === currentQuestions[i].correct) {
+                    score++;
+                }
+            }
+            scoreDisplay.textContent = score;
+        }
+
+        // Calculate Final Score
+        function calculateFinalScore() {
+            score = 0;
+            currentQuestions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    score++;
+                }
+            });
+            return score;
+        }
+
+        // Show Results
+        function showResults() {
+            const finalScoreValue = calculateFinalScore();
+            const percentageValue = Math.round((finalScoreValue / 15) * 100);
+
+            // Update results display
+            finalScore.textContent = finalScoreValue;
+            percentage.textContent = `${percentageValue}%`;
+
+            // Result message
+            if (percentageValue >= 90) {
+                resultMessage.textContent = "Outstanding! You're a quiz master! 🎉";
+                resultMessage.className = "text-lg text-green-600 font-semibold";
+            } else if (percentageValue >= 70) {
+                resultMessage.textContent = "Great job! Well done! 👍";
+                resultMessage.className = "text-lg text-blue-600 font-semibold";
+            } else if (percentageValue >= 50) {
+                resultMessage.textContent = "Good effort! Keep practicing! 💪";
+                resultMessage.className = "text-lg text-yellow-600 font-semibold";
+            } else {
+                resultMessage.textContent = "Keep learning! You'll do better next time! 📚";
+                resultMessage.className = "text-lg text-orange-600 font-semibold";
+            }
+
+            // Show review
+            reviewContainer.innerHTML = '';
+            currentQuestions.forEach((question, index) => {
+                const reviewDiv = document.createElement('div');
+                const isCorrect = userAnswers[index] === question.correct;
+                const userAnswer = userAnswers[index] !== null 
+                    ? question.options[userAnswers[index]] 
+                    : 'Not answered';
+                const correctAnswer = question.options[question.correct];
+
+                reviewDiv.className = `p-4 rounded-lg border-2 ${
+                    isCorrect ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'
+                }`;
+                reviewDiv.innerHTML = `
+                    <div class="flex items-start mb-2">
+                        <span class="font-semibold text-gray-800 mr-2">Q${index + 1}:</span>
+                        <span class="text-gray-700">${question.question}</span>
+                        <span class="ml-auto ${isCorrect ? 'text-green-600' : 'text-red-600'} font-bold">
+                            ${isCorrect ? '✓' : '✗'}
+                        </span>
+                    </div>
+                    <div class="ml-6 space-y-1 text-sm">
+                        <div class="${isCorrect ? 'text-green-700' : 'text-red-700'}">
+                            Your answer: ${userAnswer}
+                        </div>
+                        ${!isCorrect ? `<div class="text-green-700">Correct answer: ${correctAnswer}</div>` : ''}
+                    </div>
+                `;
+                reviewContainer.appendChild(reviewDiv);
+            });
+
+            // Show results, hide quiz
+            quizContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+        }
+
+        // Event Listeners
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+                updateNavigation();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < 14) {
+                currentQuestionIndex++;
+                displayQuestion();
+                updateNavigation();
+            }
+        });
+
+        submitBtn.addEventListener('click', () => {
+            // Check if all questions are answered
+            if (userAnswers.some(answer => answer === null)) {
+                alert('Please answer all questions before submitting!');
+                return;
+            }
+            showResults();
+        });
+
+        retakeBtn.addEventListener('click', () => {
+            initQuiz();
+        });
+
+        // Initialize quiz on page load
+        initQuiz();
+    </script>
+</body>
+</html>
+
